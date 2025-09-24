@@ -1,0 +1,115 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Two Public VPCs with complete networking setup'
+
+Resources:
+  
+  # First VPC Creation
+  chaituVpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+      Tags:
+        - Key: Name
+          Value: cf vpc1
+
+   # Internet Gateway for First VPC
+  chaituInternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - Key: Name
+          Value: cf vpc1 IGW    
+
+   # Attach IGW to First VPC
+
+  chaituIGWAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref chaituVpc 
+      InternetGatewayId: !Ref chaituInternetGateway 
+
+   # Public Subnet for First VPC
+
+  chaituPublicSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref chaituVpc    
+      CidrBlock: 10.0.1.0/24
+      Tags:
+        - Key: Name
+          Value: cf vpc1 Public Subnet
+     
+
+    # Route Table for First VPC
+  chaituPublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref chaituVpc
+      Tags:
+        - Key: Name
+          Value: cf vpc1 Public RT
+
+   # Route to Internet for First VPC
+  chaituPublicRoute:
+    Type: AWS::EC2::Route
+    DependsOn: chaituIGWAttachment
+    Properties:
+      RouteTableId: !Ref chaituPublicRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref chaituInternetGateway
+
+   # Associate Subnet with Route Table for First VPC
+  chaituSubnetRouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref chaituPublicSubnet
+      RouteTableId: !Ref chaituPublicRouteTable
+
+
+  
+  # Second VPC Creation
+  chaituVpc2:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.1.0.0/16
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+      Tags:
+        - Key: Name
+          Value: cf vpc2
+
+   # Internet Gateway for Second VPC
+  chaituInternetGateway2:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - Key: Name
+          Value: cf vpc2 IGW
+
+   # Attach IGW to Second VPC
+  chaituIGWAttachment2:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref chaituVpc2
+      InternetGatewayId: !Ref chaituInternetGateway2
+
+  # Public Subnet for Second VPC
+  chaituPublicSubnet2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref chaituVpc2
+      CidrBlock: 10.1.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs '']
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: cf vpc2 Public Subnet
+
+   # Route Table for Second VPC
+  chaituPublicRouteTable2:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref chaituVpc2
+       
